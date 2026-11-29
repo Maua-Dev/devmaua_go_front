@@ -136,11 +136,16 @@ export function Panel({ request }: { request: Request }) {
                     )}
                   </Button>
                   <a href={shortUrl(link)} target="_blank" rel="noopener">
-                    {shortUrl(link)}
+                    {link.alias}
                   </a>
                 </div>
-                <div>
-                  <a href={link.destinationUrl} target="_blank" rel="noopener">
+                <div className="destination">
+                  <a
+                    href={link.destinationUrl}
+                    target="_blank"
+                    rel="noopener"
+                    title={link.destinationUrl}
+                  >
                     {link.destinationUrl}
                   </a>
                   {link.description && <p className="muted">{link.description}</p>}

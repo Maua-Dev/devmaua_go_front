@@ -1,3 +1,4 @@
+import { LoaderCircle } from "lucide-react"
 import { mockSession } from "../config"
 import { useEffect, useMemo, useState } from "react"
 import { createRoot } from "react-dom/client"
@@ -63,7 +64,12 @@ function App() {
           <Panel request={request} />
         ) : (
           <section className="access">
-            <p role="status">{denied ? "Sem acesso :(" : "Autenticando…"}</p>
+            <p role="status" className={denied ? undefined : "auth-status"}>
+              {!denied && (
+                <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+              )}
+              {denied ? "Sem acesso :(" : "Autenticando…"}
+            </p>
             {denied && !mockSession && (
               <Button disabled={retrying} onClick={retry}>
                 Tentar novamente

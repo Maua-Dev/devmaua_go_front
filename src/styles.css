@@ -155,6 +155,15 @@ a {
   font-family: ui-monospace, monospace;
   font-size: 0.9rem;
 }
+.destination {
+  min-width: 0;
+}
+.destination a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 dialog .actions,
 .row .actions {
   justify-content: flex-end;
@@ -198,6 +207,14 @@ dialog::backdrop {
   font:
     500 clamp(2.5rem, 8vw, 4.75rem)/1.1 Georgia,
     serif;
+}
+.access .auth-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
 }
 @media (max-width: 650px) {
   .columns {
