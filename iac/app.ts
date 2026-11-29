@@ -6,10 +6,19 @@ import { ARecord, AaaaRecord, HostedZone, RecordTarget } from "aws-cdk-lib/aws-r
 import { CloudFrontTarget } from "aws-cdk-lib/aws-route53-targets"
 import { BlockPublicAccess, Bucket } from "aws-cdk-lib/aws-s3"
 
-const stack = new Stack(new App(), "ShortlinksPanelDev", {
-  env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: "us-east-1" },
-})
-const zoneName = "dev.devmaua.com"
+const stage = process.env.SHORTLINKS_STAGE ?? "dev"
+if (stage !== "dev" && stage !== "prod") {
+  throw new Error("SHORTLINKS_STAGE deve ser dev ou prod")
+}
+
+const stack = new Stack(
+  new App(),
+  stage === "prod" ? "ShortlinksPanelProd" : "ShortlinksPanelDev",
+  {
+    env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: "us-east-1" },
+  },
+)
+const zoneName = stage === "prod" ? "devmaua.com" : "dev.devmaua.com"
 const panelHost = `shortlinks.${zoneName}`
 const zoneId = new CfnParameter(stack, "HostedZoneId", {
   allowedPattern: "Z[A-Z0-9]+",
