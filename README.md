@@ -24,7 +24,7 @@ No diretório `front/`, execute `bun install` e `bun run dev:mock`. Abra
 `http://localhost:8000/`. O painel usa o token de desenvolvimento e a API local,
 que armazena os links em memória. O build de produção continua usando Cognito.
 
-## Deploy AWS em dev
+## Deploy na AWS
 
 Publique primeiro o backend, que cria o app client e escreve os parâmetros no
 SSM. O workflow **Deploy painel na AWS** publica a branch `dev` em `us-east-1`.
@@ -45,6 +45,19 @@ O workflow lê os três parâmetros e roda `bun run build --mode aws`. O Vite
 exige origens HTTPS sem barra final e um ID de app client válido. A publicação
 envia os arquivos ao bucket privado e atualiza o cache da distribuição de
 `https://shortlinks.dev.devmaua.com`.
+
+### Produção
+
+No GitHub Environment `prod`, restrinja o deploy à branch `prod`. Use
+`HOSTED_ZONE_ID` da zona pública `devmaua.com` e `AWS_DEPLOY_ROLE_ARN` com a
+role OIDC de produção. No trust da role, use o mesmo padrão de `dev` com
+`environment:prod`.
+
+Conceda à role acesso aos três parâmetros equivalentes sob
+`/shortlinks/prod/`, ao bucket de produção e à distribuição de produção.
+Após o deploy da API, execute **Deploy painel na AWS** manualmente na branch
+`prod`. O CDK cria `ShortlinksPanelProd` para
+`https://shortlinks.devmaua.com`.
 
 ## Verificações
 
