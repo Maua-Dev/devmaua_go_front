@@ -73,6 +73,7 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
           <Input
             id="alias"
             name="alias"
+            placeholder="Ex.: entrevista/2027"
             defaultValue={link?.alias}
             required={!automatic}
             minLength={3}

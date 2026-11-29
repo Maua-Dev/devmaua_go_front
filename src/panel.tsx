@@ -115,7 +115,7 @@ export function Panel({ request }: { request: Request }) {
         (listing.items.length ? (
           <div className="link-list">
             <div className="columns" aria-hidden="true">
-              <span>Alias</span>
+              <span>Link curto</span>
               <span>Destino</span>
               <span>Ações</span>
             </div>
@@ -135,7 +135,9 @@ export function Panel({ request }: { request: Request }) {
                       <Clipboard aria-hidden="true" />
                     )}
                   </Button>
-                  <strong>{link.alias}</strong>
+                  <a href={shortUrl(link)} target="_blank" rel="noopener">
+                    {shortUrl(link)}
+                  </a>
                 </div>
                 <div>
                   <a href={link.destinationUrl} target="_blank" rel="noopener">

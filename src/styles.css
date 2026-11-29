@@ -138,10 +138,6 @@ label + label {
   flex-wrap: nowrap;
   overflow-wrap: anywhere;
 }
-.alias strong {
-  font-family: ui-monospace, monospace;
-  font-size: 0.9rem;
-}
 .row p {
   margin: 3px 0 0;
   font-size: 0.875rem;
@@ -154,6 +150,10 @@ a {
   color: #79412f;
   overflow-wrap: anywhere;
   text-underline-offset: 3px;
+}
+.alias a {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
 }
 dialog .actions,
 .row .actions {
