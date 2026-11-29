@@ -3,3 +3,5 @@ dist/
 AGENTS.md
 GLOSSARY.md
 docs/
+
+iac/cdk.out/

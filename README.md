@@ -2,11 +2,13 @@
 
 Painel de links curtos em React e TypeScript, com componentes shadcn/ui e Tailwind CSS. Bun instala as dependências e executa o Vite.
 
-1. Preencha `config.ts` com a origem HTTPS do login gerenciado do Cognito, o ID do app client público e a origem da API.
-2. No app client sem segredo, habilite o fluxo Authorization Code e o escopo `openid`. Cadastre a URL exata do painel como retorno de login e a mesma URL com `?saiu=1` como retorno de saída.
-3. Passe a origem do painel, sem barra final, no parâmetro `PanelOrigin` do deploy da API ou na variável `PANEL_ORIGIN` ao executar a API localmente.
-4. Execute `bun install` e `bun run dev` nesta pasta. Cadastre `http://localhost:8000/` e `http://localhost:8000/?saiu=1` no Cognito para o teste local.
-5. Para publicar, execute `bun run build` e sirva o conteúdo de `dist/` por HTTPS. Use `bun run preview` para conferir o build localmente.
+1. Defina `VITE_COGNITO_ORIGIN`, `VITE_COGNITO_CLIENT_ID` e `VITE_API_ORIGIN`
+   no ambiente ou no arquivo `.env.local`.
+2. No app client sem segredo, habilite Authorization Code e o escopo `openid`.
+   Para teste local, cadastre `http://localhost:8000/` como retorno de login e
+   `http://localhost:8000/?saiu=1` como retorno de saída.
+3. Defina `PANEL_ORIGIN=http://localhost:8000` no ambiente da API local.
+4. Execute `bun install` e `bun run dev` nesta pasta.
 
 O painel inicia o login automaticamente e envia o access token ao criar, editar e excluir links.
 
@@ -21,6 +23,28 @@ STAGE=LOCAL PANEL_ORIGIN=http://localhost:8000 bun run start
 No diretório `front/`, execute `bun install` e `bun run dev:mock`. Abra
 `http://localhost:8000/`. O painel usa o token de desenvolvimento e a API local,
 que armazena os links em memória. O build de produção continua usando Cognito.
+
+## Deploy AWS em dev
+
+Publique primeiro o backend, que cria o app client e escreve os parâmetros no
+SSM. O workflow **Deploy painel na AWS** publica a branch `dev` em `us-east-1`.
+No GitHub Environment `dev`, restrinja o deploy à branch `dev` e configure:
+
+- `AWS_DEPLOY_ROLE_ARN` com o ARN da role OIDC da conta dev. Restrinja o trust
+  a `aud=sts.amazonaws.com` e `sub=repo:Maua-Dev/devmaua_go_front:environment:dev`.
+- `HOSTED_ZONE_ID` com o ID da zona pública `dev.devmaua.com`, sem o prefixo
+  `/hostedzone/`.
+
+Além do acesso às roles do bootstrap padrão do CDK, a role do workflow precisa
+de `ssm:GetParameters` para `/shortlinks/dev/api-origin`,
+`/shortlinks/dev/cognito-origin` e `/shortlinks/dev/cognito-client-id`, acesso
+ao bucket da stack para listar e publicar arquivos, e acesso à distribuição
+para criar e consultar invalidações.
+
+O workflow lê os três parâmetros e roda `bun run build --mode aws`. O Vite
+exige origens HTTPS sem barra final e um ID de app client válido. A publicação
+envia os arquivos ao bucket privado e atualiza o cache da distribuição de
+`https://shortlinks.dev.devmaua.com`.
 
 ## Verificações
 

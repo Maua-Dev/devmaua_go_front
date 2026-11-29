@@ -1,0 +1,72 @@
+name: Deploy painel na AWS
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-painel-dev
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      AWS_REGION: us-east-1
+      STACK_NAME: ShortlinksPanelDev
+      HOSTED_ZONE_ID: ${{ vars.HOSTED_ZONE_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Verificar painel e sintetizar stack
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun run lint
+          bun run format:check
+          cd iac
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun run synth
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Ler configuração do SSM e gerar build
+        run: |
+          prefix=/shortlinks/dev
+          parameters=$(aws ssm get-parameters --output json --names \
+            "$prefix/api-origin" "$prefix/cognito-origin" "$prefix/cognito-client-id")
+          parameter() {
+            jq -er --arg name "$prefix/$1" '.Parameters[] | select(.Name == $name) | .Value' <<< "$parameters"
+          }
+          VITE_API_ORIGIN=$(parameter api-origin)
+          VITE_COGNITO_ORIGIN=$(parameter cognito-origin)
+          VITE_COGNITO_CLIENT_ID=$(parameter cognito-client-id)
+          export VITE_API_ORIGIN VITE_COGNITO_ORIGIN VITE_COGNITO_CLIENT_ID
+          bun run build --mode aws
+      - name: Publicar stack e arquivos estáticos
+        run: |
+          : "${HOSTED_ZONE_ID:?Configure HOSTED_ZONE_ID no GitHub Environment dev}"
+          cd iac
+          bun run synth --quiet
+          bunx --no-install cdk deploy "$STACK_NAME" --app cdk.out --require-approval never \
+            --parameters "HostedZoneId=$HOSTED_ZONE_ID" --outputs-file cdk.out/outputs.json
+          bucket=$(jq -er --arg stack "$STACK_NAME" '.[$stack].BucketName' cdk.out/outputs.json)
+          distribution=$(jq -er --arg stack "$STACK_NAME" '.[$stack].DistributionId' cdk.out/outputs.json)
+          cd ..
+          aws s3 sync dist/ "s3://$bucket/" --exclude index.html
+          aws s3 cp dist/index.html "s3://$bucket/index.html" --cache-control 'no-cache'
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$distribution" --id "$invalidation"

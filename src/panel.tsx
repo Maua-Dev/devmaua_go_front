@@ -4,9 +4,10 @@ import type { Listing, Request, ShortLink } from "./api"
 import { Button } from "./components/ui/button"
 import { Input } from "./components/ui/input"
 import { LinkEditor } from "./link-editor"
+import { apiOrigin } from "./session"
 
 function shortUrl(link: ShortLink) {
-  return `https://go.devmaua.com/${link.alias}`
+  return `${apiOrigin}/${link.alias}`
 }
 
 export function Panel({ request }: { request: Request }) {
