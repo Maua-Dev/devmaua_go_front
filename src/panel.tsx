@@ -1,4 +1,4 @@
-import { Check, Clipboard } from "lucide-react"
+import { ArrowUpRight, Check, Clipboard, Link2, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import type { Listing, Request, ShortLink } from "./api"
 import { Button } from "./components/ui/button"
@@ -94,12 +94,16 @@ export function Panel({ request }: { request: Request }) {
   return (
     <section>
       <div className="toolbar">
+        <h1>
+          Links curtos<span>.</span>
+        </h1>
         <label htmlFor="search">
-          Busca
+          <Search aria-hidden="true" size={16} />
+          <span className="sr-only">Buscar por alias</span>
           <Input
             id="search"
             type="search"
-            placeholder="Digite um alias"
+            placeholder="Buscar por alias"
             value={search}
             onChange={event => {
               const value = event.currentTarget.value
@@ -108,20 +112,49 @@ export function Panel({ request }: { request: Request }) {
             }}
           />
         </label>
-        <Button onClick={() => setEditor({})}>Criar link</Button>
+        <Button onClick={() => setEditor({})}>
+          <Plus aria-hidden="true" />
+          Criar link
+        </Button>
       </div>
 
+      <div className="directory">
+        Diretório{" "}
+        {listing && (
+          <span>
+            {String(listing.items.length).padStart(2, "0")}
+            <small className="sr-only"> links nesta página</small>
+          </span>
+        )}
+      </div>
       {listing &&
         (listing.items.length ? (
           <div className="link-list">
-            <div className="columns" aria-hidden="true">
-              <span>Link curto</span>
-              <span>Destino</span>
-              <span>Ações</span>
-            </div>
             {listing.items.map(link => (
               <article key={link.alias} className="row">
                 <div className="alias">
+                  <span className="link-symbol">
+                    <Link2 size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <strong>{link.description || link.alias}</strong>
+                    <a href={shortUrl(link)} target="_blank" rel="noopener">
+                      {shortUrl(link).replace(/^https?:\/\//, "")}
+                    </a>
+                  </div>
+                </div>
+                <div className="destination">
+                  <a
+                    href={link.destinationUrl}
+                    target="_blank"
+                    rel="noopener"
+                    title={link.destinationUrl}
+                  >
+                    {link.destinationUrl}
+                  </a>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </div>
+                <div className="actions">
                   <Button
                     size="icon"
                     variant="ghost"
@@ -135,37 +168,26 @@ export function Panel({ request }: { request: Request }) {
                       <Clipboard aria-hidden="true" />
                     )}
                   </Button>
-                  <a href={shortUrl(link)} target="_blank" rel="noopener">
-                    {link.alias}
-                  </a>
-                </div>
-                <div className="destination">
-                  <a
-                    href={link.destinationUrl}
-                    target="_blank"
-                    rel="noopener"
-                    title={link.destinationUrl}
-                  >
-                    {link.destinationUrl}
-                  </a>
-                  {link.description && <p className="muted">{link.description}</p>}
-                </div>
-                <div className="actions">
+
                   <Button
-                    size="sm"
-                    variant="outline"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Editar ${link.alias}`}
+                    title="Editar"
                     disabled={deleting === link.alias}
                     onClick={() => setEditor({ link })}
                   >
-                    Editar
+                    <Pencil aria-hidden="true" />
                   </Button>
                   <Button
-                    size="sm"
-                    variant="outline"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Excluir ${link.alias}`}
+                    title="Excluir"
                     disabled={Boolean(deleting)}
                     onClick={() => remove(link)}
                   >
-                    Excluir
+                    <Trash2 aria-hidden="true" />
                   </Button>
                 </div>
               </article>

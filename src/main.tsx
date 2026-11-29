@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react"
+import { Link2, LoaderCircle } from "lucide-react"
 import { mockSession } from "../config"
 import { useEffect, useMemo, useState } from "react"
 import { createRoot } from "react-dom/client"
@@ -51,7 +51,9 @@ function App() {
     <>
       <header>
         <div className="header-inner">
-          <strong>Go Dev. Community Mauá</strong>
+          <strong>
+            <Link2 aria-hidden="true" size={24} /> Go / Dev. Community Mauá
+          </strong>
           {hasAccess && !mockSession && (
             <Button variant="outline" onClick={logout}>
               Sair
