@@ -1,10 +1,15 @@
 import { ArrowUpRight, Check, Clipboard, Link2, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import type { Listing, Request, ShortLink } from "./api"
+import { apiOrigin } from "../config"
+import { type Listing, RateLimitError, type Request, type ShortLink } from "./api"
 import { Button } from "./components/ui/button"
 import { Input } from "./components/ui/input"
 import { LinkEditor } from "./link-editor"
-import { apiOrigin } from "./session"
+
+const linkDate = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "medium",
+})
 
 function shortUrl(link: ShortLink) {
   return `${apiOrigin}/${link.alias}`
@@ -37,10 +42,10 @@ export function Panel({ request }: { request: Request }) {
         }
         setListing(result)
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           setListingError(
-            "Não foi possível carregar os links. Atualize a página para tentar novamente.",
+            error instanceof RateLimitError ? error.message : "Não foi possível carregar os links.",
           )
         }
       })
@@ -154,6 +159,20 @@ export function Panel({ request }: { request: Request }) {
                   </a>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </div>
+                <div className="row-dates">
+                  <div>
+                    Criado em{" "}
+                    <time dateTime={link.createdAt}>
+                      {linkDate.format(new Date(link.createdAt))}
+                    </time>
+                  </div>
+                  <div>
+                    Atualizado em{" "}
+                    <time dateTime={link.updatedAt}>
+                      {linkDate.format(new Date(link.updatedAt))}
+                    </time>
+                  </div>
+                </div>
                 <div className="actions">
                   <Button
                     size="icon"
@@ -213,9 +232,17 @@ export function Panel({ request }: { request: Request }) {
           Próxima
         </Button>
       </div>
-      {(listingError || actionError) && (
+      {listingError && (
+        <div className="panel-error">
+          <p role="alert">{listingError}</p>
+          <Button variant="outline" onClick={reload}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
+      {actionError && (
         <p className="panel-error" role="alert">
-          {listingError || actionError}
+          {actionError}
         </p>
       )}
 

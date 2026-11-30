@@ -76,9 +76,6 @@ textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-input[type="checkbox"] {
-  accent-color: var(--accent);
-}
 label {
   display: block;
 }
@@ -137,7 +134,7 @@ label + label {
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
   padding: 18px 8px;
@@ -205,6 +202,16 @@ label + label {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.row-dates {
+  color: var(--muted);
+  font-size: 12px;
+}
+.row-dates time {
+  white-space: nowrap;
+}
+.panel-error button {
+  margin-top: 8px;
+}
 dialog .actions,
 .row .actions {
   justify-content: flex-end;
@@ -233,30 +240,6 @@ dialog::backdrop {
 .form-error {
   color: #a24430;
 }
-.access {
-  position: fixed;
-  inset: 66px 0 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 18px;
-  padding: 24px;
-  text-align: center;
-}
-.access p {
-  margin: 0;
-  font:
-    500 clamp(2.5rem, 8vw, 4.75rem)/1.1 Georgia,
-    serif;
-}
-.access .auth-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.875rem;
-}
 @media (max-width: 650px) {
   .toolbar h1 {
     flex-basis: 100%;
@@ -268,9 +251,10 @@ dialog::backdrop {
   }
   .row .actions {
     grid-column: 2;
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     gap: 0;
   }
+  .row-dates,
   .destination {
     padding-left: 58px;
   }
