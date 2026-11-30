@@ -12,7 +12,7 @@ interface Props {
 
 export function LinkEditor({ link, request, onClose, onSave }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [automatic, setAutomatic] = useState(false)
+  const pending = useRef(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
 
@@ -24,6 +24,8 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending.current) return
+
     const fields = new FormData(event.currentTarget)
     const alias = String(fields.get("alias") ?? "")
       .trim()
@@ -38,6 +40,7 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
     )
       return
 
+    pending.current = true
     setSaving(true)
     setError("")
     try {
@@ -45,7 +48,7 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
         method: link ? "PATCH" : "POST",
         body: JSON.stringify({
           destinationUrl,
-          alias: automatic ? undefined : alias,
+          alias,
           description: description || (link ? null : undefined),
         }),
       })
@@ -53,6 +56,7 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
     } catch (error) {
       setError(error instanceof Error ? error.message : "Não foi possível salvar o link.")
     } finally {
+      pending.current = false
       setSaving(false)
     }
   }
@@ -63,7 +67,7 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
       aria-labelledby="editor-title"
       onCancel={event => {
         event.preventDefault()
-        if (!saving) onClose()
+        if (!pending.current) onClose()
       }}
     >
       <form onSubmit={save}>
@@ -75,22 +79,11 @@ export function LinkEditor({ link, request, onClose, onSave }: Props) {
             name="alias"
             placeholder="Ex.: entrevista/2027"
             defaultValue={link?.alias}
-            required={!automatic}
+            required
             minLength={3}
             maxLength={64}
-            disabled={automatic}
           />
         </label>
-        {!link && (
-          <label>
-            <input
-              type="checkbox"
-              checked={automatic}
-              onChange={event => setAutomatic(event.currentTarget.checked)}
-            />{" "}
-            Gerar alias automaticamente
-          </label>
-        )}
         <label htmlFor="destination">
           URL de destino
           <Input

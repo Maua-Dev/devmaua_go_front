@@ -46,16 +46,9 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
       - name: Ler configuração do SSM e gerar build
         run: |
-          prefix="/shortlinks/$SHORTLINKS_STAGE"
-          parameters=$(aws ssm get-parameters --output json --names \
-            "$prefix/api-origin" "$prefix/cognito-origin" "$prefix/cognito-client-id")
-          parameter() {
-            jq -er --arg name "$prefix/$1" '.Parameters[] | select(.Name == $name) | .Value' <<< "$parameters"
-          }
-          VITE_API_ORIGIN=$(parameter api-origin)
-          VITE_COGNITO_ORIGIN=$(parameter cognito-origin)
-          VITE_COGNITO_CLIENT_ID=$(parameter cognito-client-id)
-          export VITE_API_ORIGIN VITE_COGNITO_ORIGIN VITE_COGNITO_CLIENT_ID
+          VITE_API_ORIGIN=$(aws ssm get-parameters --output json --names "/shortlinks/$SHORTLINKS_STAGE/api-origin" |
+            jq -er '.Parameters[0].Value')
+          export VITE_API_ORIGIN
           bun run build --mode aws
       - name: Publicar stack e arquivos estáticos
         run: |

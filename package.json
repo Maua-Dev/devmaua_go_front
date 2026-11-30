@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun vite --port 8000 --strictPort",
-    "dev:mock": "bun --bun vite --mode mock --port 8000 --strictPort",
     "build": "bun --bun vite build",
     "preview": "bun --bun vite preview --port 8000 --strictPort",
     "typecheck": "tsc --noEmit",
